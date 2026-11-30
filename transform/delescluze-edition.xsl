@@ -119,11 +119,15 @@
   </xsl:template>
 
   <xsl:template match="tei:div[@type = 'page'][@xml:id][.//tei:choice[tei:orig] or .//tei:del or .//tei:note[@type = 'apparatus']]/tei:pb[1]" priority="12">
-    <xsl:variable name="p" select="../@xml:id"/>
-    <input type="radio" class="dl-mode dl-mode-ed" name="dl-mode-{$p}" id="dl-ed-{$p}" checked="checked"/>
-    <label for="dl-ed-{$p}">Édition</label>
-    <input type="radio" class="dl-mode dl-mode-tr" name="dl-mode-{$p}" id="dl-tr-{$p}"/>
-    <label for="dl-tr-{$p}">Transcription</label>
+    <xsl:variable name="unite" select="ancestor::tei:div[@type = ('lettre', 'mois', 'passage')][1]"/>
+    <xsl:variable name="premiere-page" select="($unite//tei:div[@type = 'page'][@xml:id][.//tei:choice[tei:orig] or .//tei:del or .//tei:note[@type = 'apparatus']])[1]"/>
+    <xsl:if test="not($unite) or ../@xml:id = $premiere-page/@xml:id">
+      <xsl:variable name="p" select="if ($unite) then $unite/@xml:id else ../@xml:id"/>
+      <input type="radio" class="dl-mode dl-mode-ed" name="dl-mode-{$p}" id="dl-ed-{$p}" checked="checked"/>
+      <label for="dl-ed-{$p}">Édition</label>
+      <input type="radio" class="dl-mode dl-mode-tr" name="dl-mode-{$p}" id="dl-tr-{$p}"/>
+      <label for="dl-tr-{$p}">Transcription</label>
+    </xsl:if>
     <xsl:apply-imports/>
   </xsl:template>
 
@@ -260,22 +264,6 @@
     <span class="gapInDel">(illisible)</span>
   </xsl:template>
 
-  <!-- 2026-11-27 (Maxime : « vignette => bande, prev next zoom navigation, clique on met en plein écran ») : en tête d'une
-       lettre, d'un carnet ou d'un passage (une page de dots-vue chacun), la bande de ses images (figure.elec-bande, montée par
-       le bloc 8 de elec.customJs.js) : image IIIF Nakala en taille d'origine (1 000 px, Nakala refuse d'agrandir : plein écran net), reliée à sa page. -->
-  <xsl:template match="tei:div[@type = ('lettre', 'mois', 'passage')]" priority="5">
-    <xsl:variable name="g" select=".//tei:figure[@type = 'facsimile']/tei:graphic[starts-with(@url, 'https://')]"/>
-    <xsl:if test="$g">
-      <figure class="elec-bande" data-cote="droite">
-        <xsl:for-each select="$g">
-          <img src="{@url}" data-cible="{ancestor::tei:div[@type = 'page'][1]/@xml:id}"
-               alt="{normalize-space(replace(string(tei:desc), '^.*?:\s*', ''))}"/>
-        </xsl:for-each>
-      </figure>
-    </xsl:if>
-    <xsl:next-match/>
-  </xsl:template>
-
   <!-- 27/11 : <head> d'un mois (« avril 1852 ») : titre de la page dans dots-vue, pas répété dans le texte. -->
   <xsl:template match="tei:div[@type = 'mois']/tei:head" priority="20"/>
 
@@ -354,11 +342,11 @@
 
   <xsl:template match="tei:graphic" priority="20">
     <xsl:variable name="id"><xsl:call-template name="id"/></xsl:variable>
-    <!-- 2026-11-25 : image Nakala + manifeste (@corresp) : vignette a.pb, que dots-vue ouvre dans Mirador -->
-    <!-- 2026-11-26 (Maxime : « deux fois l'image ») : avec un manifeste, la vignette seule ; l'image s'ouvre
-         dans la visionneuse de dots-vue, à côté du texte. Sans manifeste, l'image dans la page. -->
-    <!-- 2026-11-27 (Maxime : « vignette => bande ») : plus de vignette ni de Mirador ; les images Nakala sont dans la bande
-         de l'unité (modèle des unités ci-dessous, bloc 8 du JS commun). -->
+    <!-- Nakala + manifeste IIIF : dots-vue affiche une vignette a.pb et ouvre le bon folio dans Mirador. -->
+    <xsl:if test="starts-with(@url, 'https://') and @corresp">
+      <a class="pb" href="{@url}" data-manifest="{@corresp}"/>
+    </xsl:if>
+    <!-- Sans manifeste IIIF, conserver l'image dans le texte. -->
     <xsl:if test="not(starts-with(@url, 'https://') and @corresp)">
     <a id="{$id}" href="#{$id}">
       <img alt="{normalize-space(.)}">
