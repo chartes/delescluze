@@ -61,10 +61,8 @@
         <xsl:with-param name="label" select="$th-label-editeurs"/>
         <xsl:with-param name="noms" select="$th-editeurs"/>
       </xsl:call-template>
-      <xsl:call-template name="th-ligne">
-        <xsl:with-param name="label">Édition électronique par </xsl:with-param>
-        <xsl:with-param name="noms" select="$th-edition-electronique"/>
-      </xsl:call-template>
+      <!-- 2026-12-02 (Maxime) : ligne « Édition électronique par … » retirée de la page de titre (« c'est plus nous ») ;
+           le respStmt reste dans le teiHeader et les crédits. -->
       <xsl:if test="$th-date != ''">
         <span class="date"><xsl:value-of select="$th-date"/></span>
       </xsl:if>

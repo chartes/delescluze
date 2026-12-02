@@ -71,52 +71,7 @@
     </xsl:choose>
   </xsl:template>
 
-  <xsl:template name="note">
-    <xsl:if test="not(@type = 'apparatus')">
-    <xsl:variable name="id">
-      <xsl:call-template name="id"/>
-    </xsl:variable>
-    <xsl:variable name="text">
-      <xsl:for-each select="text()">
-        <xsl:value-of select="normalize-space(.)"/>
-      </xsl:for-each>
-    </xsl:variable>
-    <xsl:variable name="element">
-      <xsl:choose>
-        <xsl:when test="$format = $epub2">div</xsl:when>
-        <xsl:otherwise>aside</xsl:otherwise>
-      </xsl:choose>
-    </xsl:variable>
-    <xsl:element name="{$element}" namespace="http://www.w3.org/1999/xhtml">
-      <xsl:attribute name="class">
-        <xsl:value-of select="normalize-space(concat(@rend, ' ', @resp, ' ', @type, ' ', @place, ' note'))"/>
-      </xsl:attribute>
-      <xsl:attribute name="id">
-        <xsl:value-of select="$id"/>
-      </xsl:attribute>
-      <xsl:if test="$format = $epub3">
-        <xsl:attribute name="epub:type">note</xsl:attribute>
-      </xsl:if>
-      <xsl:choose>
-        <xsl:when test="$text='' and count(*)=1 and tei:p">
-          <xsl:call-template name="noteback"/>
-          <xsl:apply-templates select="*/node()"/>
-        </xsl:when>
-        <xsl:when test="$text='' and *[1][self::tei:p]">
-          <p class="noindent">
-            <xsl:call-template name="noteback"/>
-            <xsl:apply-templates select="*[1]/node()"/>
-          </p>
-            <xsl:apply-templates select="*[position() &gt; 1]"/>
-        </xsl:when>
-        <xsl:otherwise>
-          <xsl:call-template name="noteback"/>
-          <xsl:apply-templates/>
-        </xsl:otherwise>
-      </xsl:choose>
-    </xsl:element>
-    </xsl:if>
-  </xsl:template>
+  <!-- 2026-12-03 : modèle retiré (redéfinition du modèle note de hteiml sans effet : HTML identique sur 7 unités, contre-épreuve faite). -->
 
   <xsl:template match="tei:div[@type = 'page'][@xml:id][.//tei:choice[tei:orig] or .//tei:del or .//tei:note[@type = 'apparatus']]/tei:pb[1]" priority="12">
     <xsl:variable name="unite" select="ancestor::tei:div[@type = ('lettre', 'mois', 'passage')][1]"/>
@@ -517,6 +472,10 @@
       </xsl:choose>
     </xsl:variable>
     <xsl:choose>
+      <!-- 03/12 : une page de carnet ou de passage est une page de dots-vue (lettre : page = ancre dans la lettre) -->
+      <xsl:when test="@corresp and not(starts-with(@corresp, '#lettre')) and matches($cible, '-page\d+$')">
+        <a class="dl-renvoi" href="?refId={$cible}"><xsl:apply-templates/></a>
+      </xsl:when>
       <xsl:when test="string($ressource) != ''">
         <a class="dl-renvoi" href="?refId={$ressource}#{$ancre}"><xsl:apply-templates/></a>
       </xsl:when>
@@ -526,10 +485,21 @@
     </xsl:choose>
   </xsl:template>
 
+  <!-- 2026-12-02 (liens perdus) : renvoi sans @corresp vers une unité entière (introduction-partie-3-2, lettre, passage,
+       carnet ; ~42 cas, texte nu jusque-là) : l'unité est une page de dots-vue. -->
+  <xsl:template match="tei:ref[not(@corresp)][not(@type = ('bibl', 'groupe'))][matches(@target, '^#(introduction|lettre|passage|carnet)')]"
+                priority="26">
+    <a class="dl-renvoi" href="?refId={substring-after(@target, '#')}"><xsl:apply-templates/></a>
+  </xsl:template>
+
   <xsl:template name="dl-href">
     <xsl:text>?refId=</xsl:text>
     <xsl:choose>
-      <!-- 26/11 : lettre, passage, mois d'un carnet (27/11) = une page de dots-vue, leurs pages = ancres (?refId=carnet1-1852-04#carnet1-page009). -->
+      <!-- 03/12 (Maxime) : chaque page de carnet et de passage est une page de dots-vue (sommaire : Carnet 1 > mois > pages ;
+           Passages rédigés > La mort d'Imbert > pages) ; la lettre reste entière, ses pages = ancres (?refId=lettre05#lettre05-page02). -->
+      <xsl:when test="@corresp and not(starts-with(@corresp, '#lettre')) and matches(@target, '-page\d+$')">
+        <xsl:value-of select="substring-after(@target, '#')"/>
+      </xsl:when>
       <xsl:when test="@corresp">
         <xsl:value-of select="substring-after(@corresp, '#')"/>
         <xsl:text>#</xsl:text>
@@ -611,6 +581,18 @@
               <xsl:text> — </xsl:text>
               <a><xsl:attribute name="href"><xsl:for-each select="tei:ref[@type = 'groupe'][1]"><xsl:call-template name="dl-href"/></xsl:for-each></xsl:attribute>
                 <xsl:value-of select="normalize-space(tei:ref[@type = 'groupe'][1])"/></a>
+              <!-- 2026-12-02 (liens perdus, ex. la mort d'Imbert) : la page du passage où la personne est citée
+                   (ref target="#passage21-page03" corresp="#passage21" → ?refId=passage21#passage21-page03). -->
+              <xsl:variable name="pages" select="tei:ref[not(@type = 'groupe')][starts-with(normalize-space(.), concat($carnet, ','))]"/>
+              <xsl:if test="$pages">
+                <xsl:text> (</xsl:text>
+                <xsl:for-each select="$pages">
+                  <xsl:if test="position() gt 1">, </xsl:if>
+                  <a><xsl:attribute name="href"><xsl:call-template name="dl-href"/></xsl:attribute>
+                    <xsl:value-of select="replace(normalize-space(.), '^.*,\s*[Pp]age\s+', 'p.&#160;')"/></a>
+                </xsl:for-each>
+                <xsl:text>)</xsl:text>
+              </xsl:if>
             </span>
           </xsl:for-each>
         </dd>
