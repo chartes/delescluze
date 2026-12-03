@@ -57,10 +57,7 @@
         <p>Édition critique des carnets de prison (éphémérides, passages rédigés) et de la correspondance privée d’Henri Delescluze, détenu politique à Belle-Île-en-Mer (1851-1853). Rétro-conversion du site XHTML publié par l’ENC, aucune source TEI n’étant accessible.</p>
       </projectDesc>
       <refsDecl n="delescluze">
-        <citeStructure unit="page" match="/TEI/text/front/div[@type='page']" use="@xml:id">
-          <citeData property="dct:title" use="let $t := replace(replace(normalize-space(head[1]), '^.*&gt;\s*', ''), '^(le|la|les)\s+', '', 'i') return concat(upper-case(substring($t, 1, 1)), substring($t, 2))"/>
-        </citeStructure>
-        <citeStructure unit="rubrique" match="/TEI/text/front/div[@type='rubrique']" use="@xml:id">
+        <citeStructure unit="rubrique" match="/TEI/text/front/div[@type='rubrique'][not(@xml:id = 'le-projet')]" use="@xml:id">
           <citeData property="dct:title" use="normalize-space(head[1])"/>
           <citeStructure unit="partie" match="div[@type='partie']" use="@xml:id">
             <citeData property="dct:title" use="normalize-space(head[1])"/>
@@ -96,7 +93,7 @@
         <citeStructure unit="rubrique" match="/TEI/text/back/div[@type='rubrique']" use="@xml:id">
           <citeData property="dct:title" use="normalize-space(head[1])"/>
         </citeStructure>
-        <citeStructure unit="page" match="/TEI/text/back/div[@type='page']" use="@xml:id">
+        <citeStructure unit="page" match="/TEI/text/back/div[@type='page'][not(@xml:id = ('credits', 'mentions-legales'))]" use="@xml:id">
           <citeData property="dct:title" use="normalize-space(head[1])"/>
         </citeStructure>
       </refsDecl>

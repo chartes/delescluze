@@ -564,26 +564,38 @@
        puis lettres et autres sources ; repris des fiches du 2026-10-07. -->
   <xsl:template name="dl-mentions">
     <xsl:param name="listes"/>
+    <!-- 03/12 (Maxime) : deux sections comme Introduction et Lettre, « Éphémérides » (une ligne par carnet :
+         « Carnet 1 : p. 65 (16 septembre 1852), … ») puis « Passage(s) rédigé(s) » (une ligne par passage :
+         « La mort d'Imbert. 16 septembre 1852 (p. 65, p. 67…) ») ; les passages ne sont plus accrochés au carnet. -->
+    <xsl:variable name="carnets" select="$listes[starts-with(tei:ref[@type = 'groupe'][1]/@target, '#carnet')]"/>
+    <xsl:variable name="passages" select="$listes[starts-with(tei:ref[@type = 'groupe'][1]/@target, '#passage')]"/>
     <dl class="dl-fiche-mentions">
-      <xsl:for-each select="$listes[starts-with(tei:ref[@type = 'groupe'][1]/@target, '#carnet')]">
-        <xsl:variable name="carnet" select="normalize-space(tei:ref[@type = 'groupe'][1])"/>
-        <dt><xsl:value-of select="$carnet"/></dt>
+      <xsl:if test="$carnets">
+        <dt>Éphémérides</dt>
         <dd>
-          <xsl:for-each select="tei:ref[not(@type = 'groupe')]">
-            <xsl:if test="position() gt 1"><span class="dl-sep">, </span></xsl:if>
-            <a><xsl:attribute name="href"><xsl:call-template name="dl-href"/></xsl:attribute>
-              <xsl:value-of select="replace(normalize-space(.), '^page ', 'p.&#160;')"/></a>
+          <xsl:for-each select="$carnets">
+            <div class="dl-mention-ligne">
+              <xsl:value-of select="normalize-space(tei:ref[@type = 'groupe'][1])"/>
+              <xsl:text> : </xsl:text>
+              <xsl:for-each select="tei:ref[not(@type = 'groupe')]">
+                <xsl:if test="position() gt 1"><span class="dl-sep">, </span></xsl:if>
+                <a><xsl:attribute name="href"><xsl:call-template name="dl-href"/></xsl:attribute>
+                  <xsl:value-of select="replace(normalize-space(.), '^page ', 'p.&#160;')"/></a>
+              </xsl:for-each>
+            </div>
           </xsl:for-each>
-          <xsl:variable name="passages" select="$listes[starts-with(tei:ref[@type = 'groupe'][1]/@target, '#passage')]
-              [some $r in tei:ref[not(@type = 'groupe')] satisfies starts-with(normalize-space($r), concat($carnet, ','))]"/>
+        </dd>
+      </xsl:if>
+      <xsl:if test="$passages">
+        <dt><xsl:value-of select="if (count($passages) gt 1) then 'Passages rédigés' else 'Passage rédigé'"/></dt>
+        <dd>
           <xsl:for-each select="$passages">
-            <span class="dl-passage">
-              <xsl:text> — </xsl:text>
+            <div class="dl-mention-ligne">
               <a><xsl:attribute name="href"><xsl:for-each select="tei:ref[@type = 'groupe'][1]"><xsl:call-template name="dl-href"/></xsl:for-each></xsl:attribute>
                 <xsl:value-of select="normalize-space(tei:ref[@type = 'groupe'][1])"/></a>
               <!-- 2026-12-02 (liens perdus, ex. la mort d'Imbert) : la page du passage où la personne est citée
                    (ref target="#passage21-page03" corresp="#passage21" → ?refId=passage21#passage21-page03). -->
-              <xsl:variable name="pages" select="tei:ref[not(@type = 'groupe')][starts-with(normalize-space(.), concat($carnet, ','))]"/>
+              <xsl:variable name="pages" select="tei:ref[not(@type = 'groupe')]"/>
               <xsl:if test="$pages">
                 <xsl:text> (</xsl:text>
                 <xsl:for-each select="$pages">
@@ -593,10 +605,10 @@
                 </xsl:for-each>
                 <xsl:text>)</xsl:text>
               </xsl:if>
-            </span>
+            </div>
           </xsl:for-each>
         </dd>
-      </xsl:for-each>
+      </xsl:if>
       <xsl:for-each select="$listes[not(starts-with(tei:ref[@type = 'groupe'][1]/@target, '#carnet') or starts-with(tei:ref[@type = 'groupe'][1]/@target, '#passage'))]">
         <xsl:variable name="g" select="tei:ref[@type = 'groupe'][1]"/>
         <dt>
