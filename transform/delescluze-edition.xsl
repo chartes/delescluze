@@ -59,7 +59,7 @@
         <xsl:number count="tei:note[@type = 'apparatus']" level="any" from="tei:div[@type = ('lettre', 'mois', 'passage')]" format="a"/>
       </xsl:when>
       <xsl:when test="self::tei:note[not(@type = 'apparatus')][ancestor::tei:div[@type = ('lettre', 'mois', 'passage')]]">
-        <xsl:number count="tei:note[not(@type = 'apparatus')]" level="any" from="tei:div[@type = ('lettre', 'mois', 'passage')]"/>
+        <xsl:number count="tei:note[not(@type = ('apparatus', 'authorial'))]" level="any" from="tei:div[@type = ('lettre', 'mois', 'passage')]"/>
       </xsl:when>
       <!-- Pages hors unité (introduction…) : 1→n calculé sur la page ; le TEI a deux n="1" sur introduction-partie-4-3
            (doublon -bis de septembre), les 7 autres pages à notes donnent le même résultat qu'avec @n. -->
@@ -73,10 +73,16 @@
 
   <!-- 2026-12-03 : modèle retiré (redéfinition du modèle note de hteiml sans effet : HTML identique sur 7 unités, contre-épreuve faite). -->
 
-  <xsl:template match="tei:div[@type = 'page'][@xml:id][.//tei:choice[tei:orig] or .//tei:del or .//tei:note[@type = 'apparatus']]/tei:pb[1]" priority="12">
+  <xsl:template match="tei:div[@type = 'page'][@xml:id]/tei:pb[1]" priority="12">
     <xsl:variable name="unite" select="ancestor::tei:div[@type = ('lettre', 'mois', 'passage')][1]"/>
-    <xsl:variable name="premiere-page" select="($unite//tei:div[@type = 'page'][@xml:id][.//tei:choice[tei:orig] or .//tei:del or .//tei:note[@type = 'apparatus']])[1]"/>
-    <xsl:if test="not($unite) or ../@xml:id = $premiere-page/@xml:id">
+    <xsl:variable name="pages" select="if ($unite) then $unite//tei:div[@type = 'page'][@xml:id] else .."/>
+    <!-- Un fragment DTS peut être rendu sans les ancêtres qui l'identifient comme page manuscrite. -->
+    <xsl:variable name="premiere-page" select="($pages[tei:pb][
+      matches(@xml:id, '^(carnet[0-9]+|lettre[0-9]+|passage[0-9]+)-page[0-9]+$')
+      or .//tei:choice[tei:orig] or .//tei:del or .//tei:note[@type = 'apparatus']
+      or .//tei:table[@rend = 'strikethrough']
+    ])[1]"/>
+    <xsl:if test="../@xml:id = $premiere-page/@xml:id">
       <xsl:variable name="p" select="if ($unite) then $unite/@xml:id else ../@xml:id"/>
       <input type="radio" class="dl-mode dl-mode-ed" name="dl-mode-{$p}" id="dl-ed-{$p}" checked="checked"/>
       <label for="dl-ed-{$p}">Édition</label>
@@ -217,6 +223,24 @@
 
   <xsl:template match="tei:gap[@reason = 'illegible']" priority="20">
     <span class="gapInDel">(illisible)</span>
+  </xsl:template>
+
+  <!-- 2026-12-03 (parité ÉLEC) : mot ou passage biffé jusqu'à l'illisible, mention de l'ancien site. -->
+  <xsl:template match="tei:gap[@reason = 'deleted-unreadable']" priority="20">
+    <span class="editorialComment">(mot ou passage supprimé, rendu illisible)</span>
+  </xsl:template>
+
+  <!-- 2026-12-03 (parité ÉLEC) : note de l'auteur (« Écrit le 30 décembre 1851 ») dans l'en-tête de la lettre,
+       à sa place, comme sur l'ancien site (span.authorExtraNote), et non en note ; voir aussi note-n. -->
+  <xsl:template match="tei:note[@type = 'authorial']" priority="30">
+    <span class="authorExtraNote"><xsl:apply-templates/></span>
+  </xsl:template>
+
+  <!-- 2026-12-03 (parité ÉLEC) : tableau barré par l'auteur. Édition : « (tableau barré) » ; Transcription :
+       le tableau, barré (classes reg / orig, montrées selon le mode par la CSS). -->
+  <xsl:template match="tei:table[@rend = 'strikethrough']" priority="30">
+    <p class="reg editorialComment dl-tableau-barre">(tableau barré)</p>
+    <div class="orig dl-tableau-barre"><xsl:next-match/></div>
   </xsl:template>
 
   <!-- 27/11 : <head> d'un mois (« avril 1852 ») : titre de la page dans dots-vue, pas répété dans le texte. -->
@@ -420,6 +444,13 @@
 
   <xsl:template match="tei:ref[@type = 'bibl'][starts-with(@target, '#')]" priority="25">
     <xsl:variable name="cible" select="substring-after(@target, '#')"/>
+    <!-- Le repère de page (p. 133) suit parfois le ref dans le TEI. Il fait
+         partie de la citation et reste dans le même lien vers la notice. -->
+    <xsl:variable name="apres" select="following-sibling::node()[1][self::text()]"/>
+    <xsl:variable name="repere-page"
+                  select="if (matches(string($apres), '^\s*,\s*p\.\s*\d+'))
+                          then replace(string($apres), '^(\s*,\s*p\.\s*\d+(?:\s*[-–]\s*\d+)?(?:\s*,\s*\d+)?).*$', '$1', 's')
+                          else ''"/>
     <xsl:variable name="bid">
       <xsl:choose>
         <xsl:when test="substring($cible, string-length($cible) - 3) = '-bis'">
@@ -438,7 +469,18 @@
         </xsl:choose>
       </xsl:attribute>
       <xsl:apply-templates/>
+      <xsl:value-of select="$repere-page"/>
     </a>
+  </xsl:template>
+
+  <!-- Le préfixe p. n est consommé dans le lien bibliographique ci-dessus. -->
+  <xsl:template match="text()[preceding-sibling::node()[1][self::tei:ref[@type = 'bibl']]]" priority="26">
+    <xsl:variable name="ref" select="preceding-sibling::node()[1]"/>
+    <xsl:variable name="repere-page"
+                  select="if (matches(., '^\s*,\s*p\.\s*\d+'))
+                          then replace(., '^(\s*,\s*p\.\s*\d+(?:\s*[-–]\s*\d+)?(?:\s*,\s*\d+)?).*$', '$1', 's')
+                          else ''"/>
+    <xsl:value-of select="substring(., string-length($repere-page) + 1)"/>
   </xsl:template>
 
   <xsl:template match="tei:persName[starts-with(@ref, '#person')] | tei:name[starts-with(@ref, '#person')] | tei:rs[starts-with(@ref, '#person')]" priority="25">
