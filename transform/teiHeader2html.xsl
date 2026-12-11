@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Page de titre de Delescluze (route /api/dts/cover) : feuille autonome (2026-10-20 : le modèle commun page-de-titre.xsl n'est plus importé, ses règles sont ici).
+<!-- Page de titre de Delescluze (route /api/dts/cover) : feuille autonome.
      Écart : édition électronique = respStmt de l’encodage XML/TEI. -->
 <xsl:transform version="2.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
   xmlns="http://www.w3.org/1999/xhtml"
@@ -61,8 +61,7 @@
         <xsl:with-param name="label" select="$th-label-editeurs"/>
         <xsl:with-param name="noms" select="$th-editeurs"/>
       </xsl:call-template>
-      <!-- 2026-12-02 (Maxime) : ligne « Édition électronique par … » retirée de la page de titre (« c'est plus nous ») ;
-           le respStmt reste dans le teiHeader et les crédits. -->
+      <!-- Pas de ligne « Édition électronique par … » ; le respStmt reste dans le teiHeader et les crédits. -->
       <xsl:if test="$th-date != ''">
         <span class="date"><xsl:value-of select="$th-date"/></span>
       </xsl:if>

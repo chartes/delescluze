@@ -1,7 +1,5 @@
-// Rapatrie les images de contenu (facsimilés des Archives nationales
-// images/FRAN_*.jpg + figures d'introduction introduction/images/*.jpg)
-// en relisant les pages déjà moissonnées dans data/legacy/ (pas de nouvelle
-// requête HTML). Téléchargement sérialisé, avec journal des échecs.
+/* Rapatrie les images de contenu (fac-similés AN, figures de l’introduction) en relisant les pages moissonnées
+   dans data/legacy/ ; téléchargement sérialisé, avec journal des échecs. */
 import { mkdir, writeFile, appendFile, readFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { globSync } from 'node:fs';

@@ -1,7 +1,5 @@
-// Moisson du site ÉLEC "Delescluze" — suit les liens, ne devine aucune URL.
-// Sérialise les requêtes (délai entre chaque fetch) pour ne pas bombarder le serveur.
-// Écrit le miroir HTML dans data/legacy/<chemin d'origine>, journalise les échecs,
-// et prépare la liste des images (facsimilés AN) à rapatrier séparément.
+/* Moisson du site ÉLEC « Delescluze » : suit les liens, requêtes sérialisées ; miroir HTML dans data/legacy/,
+   journal des échecs, liste des images à rapatrier. */
 import { mkdir, writeFile, appendFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 

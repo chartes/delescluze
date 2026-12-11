@@ -1,6 +1,5 @@
-// Assemble le document TEI unique de Delescluze à partir des rétro-conversions
-// par rubrique, ajoute le teiHeader reconstruit, écrit les sorties (data/ +
-// dots-import/data/), calcule et journalise les contrôles quantitatifs.
+/* Assemble le TEI unique de Delescluze (rétro-conversions par rubrique + teiHeader reconstruit),
+   écrit data/ et dots-import/data/, journalise les contrôles quantitatifs. */
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { DOMParser as XmlDomParser } from '@xmldom/xmldom';

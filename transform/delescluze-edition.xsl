@@ -10,24 +10,11 @@
   exclude-result-prefixes="tei epub xs dl bib">
   <!-- ==== 0. DÉCLARATIONS : imports, sortie, paramètres, variables, clés, fonctions ==== -->
 
-  <!-- Delescluze : surcharge de hteiml, reconstruite le 13/10/2026 en partant du rendu
-       hteiml nu.
-
-       Une page de carnet, de passage ou de lettre reprend la mise en page du site ÉLEC
-       (elec.enc.sorbonne.fr/delescluze, theme/delescluze.css) : le fac-similé à gauche
-       (#facsimile), le texte à droite (#text), avec les deux états « Édition » et
-       « Transcription » de l'ancien site (bascule JavaScript displaySection), rendus ici
-       par deux boutons radio et la CSS : formes régularisées et ajouts de l'éditeur dans
-       l'édition, formes originales et suppressions barrées dans la transcription.
-
-       Repris tels quels de la feuille précédente (rien n'est retiré) : notes et apparat,
-       renvois à l'index des personnes et à la bibliographie, menu « Aller au mois »,
-       intervalle de dates de la page, index des personnes en fiches dépliables, page des
-       sources et de la bibliographie, adresses et post-scriptum des lettres, vers,
-       textes insérés, tableaux de comptes. -->
+  <!-- Delescluze : surcharge de hteiml. Page de carnet, de passage ou de lettre : fac-similé à gauche, texte à droite,
+       états « Édition » et « Transcription » par deux boutons radio et la CSS. -->
   <xsl:import href="../../renderers/hteiml/xsl/tei2html.xsl"/>
 
-  <xsl:import href="bibliographie.xsl"/><!-- bibliographies : module commun (2026-10-15) -->
+  <xsl:import href="bibliographie.xsl"/><!-- Bibliographies : module commun. -->
 
   <xsl:output indent="no"/>
 
@@ -49,10 +36,8 @@
     </xsl:if>
   </xsl:template>
 
-  <!-- Numéro des notes d'une unité (lettre, mois d'un carnet depuis le 27/11, passage = une page de dots-vue) :
-       une seule série 1→n dans l'ordre du texte (notes de l'auteur et de l'éditeur ensemble), et
-       l'apparat critique en a→n (puis aa, ab…), continus sur toute l'unité ; le @n du TEI repartait
-       à chaque page. Hors unité, @n. -->
+  <!-- Numéro des notes d’une unité (lettre, mois d’un carnet, passage) : une série 1→n dans l’ordre du texte,
+       l’apparat en a→n (puis aa, ab…), continus sur toute l’unité ; hors unité, @n. -->
   <xsl:template name="note-n">
     <xsl:choose>
       <xsl:when test="self::tei:note[@type = 'apparatus'][ancestor::tei:div[@type = ('lettre', 'mois', 'passage')]]">
@@ -71,7 +56,6 @@
     </xsl:choose>
   </xsl:template>
 
-  <!-- 2026-12-03 : modèle retiré (redéfinition du modèle note de hteiml sans effet : HTML identique sur 7 unités, contre-épreuve faite). -->
 
   <xsl:template match="tei:div[@type = 'page'][@xml:id]/tei:pb[1]" priority="12">
     <xsl:variable name="unite" select="ancestor::tei:div[@type = ('lettre', 'mois', 'passage')][1]"/>
@@ -101,9 +85,8 @@
     </section>
   </xsl:template>
 
-  <!-- Bibliographie : module générique bibliographie.xsl (2026-10-15). Écart Delescluze, repris de
-       l'ancienne page : dans « Sources », les cotes d'archives sont rangées en « Sources
-       manuscrites » par dépôt (préfixe de leur xml:id), puis viennent les « Sources imprimées ». -->
+  <!-- Bibliographie : module bibliographie.xsl ; dans « Sources », les cotes d’archives sont rangées en « Sources manuscrites »
+       par dépôt (préfixe de leur xml:id), puis viennent les « Sources imprimées ». -->
   <xsl:variable name="dl-depots" select="('nationalArchives', 'nationalLibraryFrance', 'institutFrance', 'municipalLibraryLille', 'departementArchivesMorbihan', 'departementArchivesRhone', 'rgaspiMoscou')"/>
   <xsl:variable name="dl-noms-depots" select="('Archives nationales', 'Bibliothèque nationale de France', 'Bibliothèque de l’Institut de France', 'Bibliothèque municipale de Lille', 'Archives départementales du Morbihan', 'Archives départementales du Rhône', 'Archives d’État russes d’histoire sociale et politique (RGASPI), Moscou')"/>
 
@@ -225,25 +208,25 @@
     <span class="gapInDel">(illisible)</span>
   </xsl:template>
 
-  <!-- 2026-12-03 (parité ÉLEC) : mot ou passage biffé jusqu'à l'illisible, mention de l'ancien site. -->
+  <!-- Mot ou passage biffé jusqu'à l'illisible, mention de l'ancien site. -->
   <xsl:template match="tei:gap[@reason = 'deleted-unreadable']" priority="20">
     <span class="editorialComment">(mot ou passage supprimé, rendu illisible)</span>
   </xsl:template>
 
-  <!-- 2026-12-03 (parité ÉLEC) : note de l'auteur (« Écrit le 30 décembre 1851 ») dans l'en-tête de la lettre,
+  <!-- Note de l'auteur (« Écrit le 30 décembre 1851 ») dans l'en-tête de la lettre,
        à sa place, comme sur l'ancien site (span.authorExtraNote), et non en note ; voir aussi note-n. -->
   <xsl:template match="tei:note[@type = 'authorial']" priority="30">
     <span class="authorExtraNote"><xsl:apply-templates/></span>
   </xsl:template>
 
-  <!-- 2026-12-03 (parité ÉLEC) : tableau barré par l'auteur. Édition : « (tableau barré) » ; Transcription :
+  <!-- Tableau barré par l'auteur. Édition : « (tableau barré) » ; Transcription :
        le tableau, barré (classes reg / orig, montrées selon le mode par la CSS). -->
   <xsl:template match="tei:table[@rend = 'strikethrough']" priority="30">
     <p class="reg editorialComment dl-tableau-barre">(tableau barré)</p>
     <div class="orig dl-tableau-barre"><xsl:next-match/></div>
   </xsl:template>
 
-  <!-- 27/11 : <head> d'un mois (« avril 1852 ») : titre de la page dans dots-vue, pas répété dans le texte. -->
+  <!-- <head> d'un mois (« avril 1852 ») : titre de la page dans dots-vue, pas répété dans le texte. -->
   <xsl:template match="tei:div[@type = 'mois']/tei:head" priority="20"/>
 
   <xsl:template match="tei:div[@type = 'postscript']" priority="20">
@@ -275,15 +258,14 @@
         <p class="facsimile-absent"><xsl:apply-templates select="tei:p/node()"/></p>
         <p class="facsimile-desc"><xsl:value-of select="normalize-space(tei:figDesc)"/></p>
       </xsl:if>
-      <!-- 2026-11-26 (Maxime) : sous la vignette, plus de cote ni de lien vers la salle des inventaires virtuelle des
-           AN (les images sont republiées sur Nakala). La cote reste pour une page sans image numérique. -->
+      <!-- Sous la vignette, ni cote ni lien vers les AN ; la cote reste pour une page sans image numérique. -->
       <xsl:if test="normalize-space((tei:graphic/tei:desc | tei:desc)[1]) != '' and not(tei:graphic[@corresp])">
         <p class="facsimile-desc">
           <xsl:value-of select="normalize-space((tei:graphic/tei:desc | tei:desc)[1])"/>
         </p>
       </xsl:if>
     </div>
-    <!-- 27/11 : un mois de carnet = une page de dots-vue → ses dates sous le fac-similé de sa première page ; plus
+    <!-- Un mois de carnet = une page de dots-vue → ses dates sous le fac-similé de sa première page ; plus
          d'« Aller au mois » : le sommaire de gauche liste les mois. -->
     <xsl:variable name="mois" select="ancestor::tei:div[@type = 'mois'][1]"/>
     <xsl:if test="$mois and . is ($mois//tei:figure[@type = 'facsimile'])[1]">
@@ -495,13 +477,8 @@
   </xsl:template>
 
 
-  <!-- Renvois internes du texte : ref target="#carnet1-page001" corresp="#carnet1" (602 cas),
-       ref target="#index-personnes-A" (361), ref target="#personDelescluzeCharles" (10).
-       hteiml les rendait en <a> sans href — bleus et non cliquables, ce que la relecture du
-       2026-10-29 a signalé sur introduction-partie-4-3 (« référence affichage bibliographie
-       bizarre »). Lien réel quand la ressource visée est connue (@corresp, ou l'index des
-       personnes, seule ressource dont les ancres ne portent pas le préfixe du document) ;
-       simple texte sinon. -->
+  <!-- Renvois internes du texte : lien réel quand la ressource visée est connue (@corresp, ou l’index des personnes,
+       seule ressource dont les ancres ne portent pas le préfixe du document) ; simple texte sinon. -->
   <xsl:template match="tei:ref[starts-with(@target, '#')][not(@type = 'bibl')]" priority="24">
     <xsl:variable name="cible" select="substring-after(@target, '#')"/>
     <!-- Les ancres de l'ancien menu alphabétique de l'index (index-personnes-A, -B…) n'existent plus :
@@ -514,7 +491,7 @@
       </xsl:choose>
     </xsl:variable>
     <xsl:choose>
-      <!-- 03/12 : une page de carnet ou de passage est une page de dots-vue (lettre : page = ancre dans la lettre) -->
+      <!-- Une page de carnet ou de passage est une page de dots-vue (lettre : page = ancre dans la lettre) -->
       <xsl:when test="@corresp and not(starts-with(@corresp, '#lettre')) and matches($cible, '-page\d+$')">
         <a class="dl-renvoi" href="?refId={$cible}"><xsl:apply-templates/></a>
       </xsl:when>
@@ -527,7 +504,7 @@
     </xsl:choose>
   </xsl:template>
 
-  <!-- 2026-12-02 (liens perdus) : renvoi sans @corresp vers une unité entière (introduction-partie-3-2, lettre, passage,
+  <!-- Renvoi sans @corresp vers une unité entière (introduction-partie-3-2, lettre, passage,
        carnet ; ~42 cas, texte nu jusque-là) : l'unité est une page de dots-vue. -->
   <xsl:template match="tei:ref[not(@corresp)][not(@type = ('bibl', 'groupe'))][matches(@target, '^#(introduction|lettre|passage|carnet)')]"
                 priority="26">
@@ -537,7 +514,7 @@
   <xsl:template name="dl-href">
     <xsl:text>?refId=</xsl:text>
     <xsl:choose>
-      <!-- 03/12 (Maxime) : chaque page de carnet et de passage est une page de dots-vue (sommaire : Carnet 1 > mois > pages ;
+      <!-- Chaque page de carnet et de passage est une page de dots-vue (sommaire : Carnet 1 > mois > pages ;
            Passages rédigés > La mort d'Imbert > pages) ; la lettre reste entière, ses pages = ancres (?refId=lettre05#lettre05-page02). -->
       <xsl:when test="@corresp and not(starts-with(@corresp, '#lettre')) and matches(@target, '-page\d+$')">
         <xsl:value-of select="substring-after(@target, '#')"/>
@@ -576,7 +553,7 @@
                   <p class="dl-fiche-bio"><xsl:apply-templates/></p>
                 </xsl:for-each>
                 <xsl:apply-templates select="tei:note[@type = 'seeAlso']"/>
-                <!-- 2026-11-05 : pas d'autorité qui renvoie à un ancien site (*.enc.sorbonne.fr, fermés) -->
+                <!-- Pas d'autorité qui renvoie à un ancien site (*.enc.sorbonne.fr, fermés) -->
                 <xsl:variable name="autorites" select="$autorites[not(matches(if (normalize-space(@corresp)) then normalize-space(@corresp) else normalize-space(.), '^https?://([a-z0-9-]+\.)*enc\.sorbonne\.fr'))]"/>
                 <xsl:if test="$autorites">
                   <p class="dl-fiche-autorites">
@@ -602,13 +579,10 @@
     </div>
   </xsl:template>
 
-  <!-- Mentions d'une personne : par carnet (avec les passages rédigés qui citent ce carnet),
-       puis lettres et autres sources ; repris des fiches du 2026-10-07. -->
+  <!-- Mentions d’une personne : par carnet (avec les passages rédigés qui le citent), puis lettres et autres sources. -->
   <xsl:template name="dl-mentions">
     <xsl:param name="listes"/>
-    <!-- 03/12 (Maxime) : deux sections comme Introduction et Lettre, « Éphémérides » (une ligne par carnet :
-         « Carnet 1 : p. 65 (16 septembre 1852), … ») puis « Passage(s) rédigé(s) » (une ligne par passage :
-         « La mort d'Imbert. 16 septembre 1852 (p. 65, p. 67…) ») ; les passages ne sont plus accrochés au carnet. -->
+    <!-- Deux sections : « Éphémérides » (une ligne par carnet) puis « Passage(s) rédigé(s) » (une ligne par passage). -->
     <xsl:variable name="carnets" select="$listes[starts-with(tei:ref[@type = 'groupe'][1]/@target, '#carnet')]"/>
     <xsl:variable name="passages" select="$listes[starts-with(tei:ref[@type = 'groupe'][1]/@target, '#passage')]"/>
     <dl class="dl-fiche-mentions">
@@ -635,7 +609,7 @@
             <div class="dl-mention-ligne">
               <a><xsl:attribute name="href"><xsl:for-each select="tei:ref[@type = 'groupe'][1]"><xsl:call-template name="dl-href"/></xsl:for-each></xsl:attribute>
                 <xsl:value-of select="normalize-space(tei:ref[@type = 'groupe'][1])"/></a>
-              <!-- 2026-12-02 (liens perdus, ex. la mort d'Imbert) : la page du passage où la personne est citée
+              <!-- La page du passage où la personne est citée
                    (ref target="#passage21-page03" corresp="#passage21" → ?refId=passage21#passage21-page03). -->
               <xsl:variable name="pages" select="tei:ref[not(@type = 'groupe')]"/>
               <xsl:if test="$pages">
@@ -700,7 +674,7 @@
       </xsl:otherwise>
     </xsl:choose>
   </xsl:template>
-  <!-- 2026-10-30 (relecture, proposition A) : paragraphe coupé par un changement de page (pb break="no", 186) :
+  <!-- Paragraphe coupé par un changement de page (pb break="no", 186) :
        classe coupe-fin sur la fin de page, coupe-reprise sur la reprise ; flèche et reprise sans alinéa en CSS. -->
   <xsl:template match="tei:p[tei:pb[@break = 'no']]" priority="50" version="3.0">
     <xsl:variable name="c" select="node()[not(self::text()[normalize-space() = ''])]"/>
@@ -719,8 +693,7 @@
   <xsl:template match="text()[contains(., '&#160; ') or contains(., '&#160;&#10;')]">
     <xsl:value-of select="replace(., '&#160;\s+', '&#160;')"/>
   </xsl:template>
-  <!-- 2026-11-05 (Maxime : « l'ancien site va être désactivé ») : anciens sites (*.enc.sorbonne.fr) fermés, plus aucun
-       lien vers eux ; le texte reste. Les réécritures vers dots-vue de cette feuille (priorité plus forte) passent avant. -->
+  <!-- Liens vers les anciens sites (*.enc.sorbonne.fr) : le texte seul ; les réécritures vers dots-vue de cette feuille passent avant. -->
   <xsl:template match="tei:ref[matches(@target, '^https?://([a-z0-9-]+\.)*enc\.sorbonne\.fr')]
                        | tei:ptr[matches(@target, '^https?://([a-z0-9-]+\.)*enc\.sorbonne\.fr')]" mode="#all" version="3.0" priority="1">
     <xsl:choose>
