@@ -491,9 +491,10 @@
       </xsl:choose>
     </xsl:variable>
     <xsl:choose>
-      <!-- Une page de carnet ou de passage est une page de dots-vue (lettre : page = ancre dans la lettre) -->
+      <!-- Une page de carnet ou de passage est affichée dans son mois ou son groupe (editByCiteType),
+           qui s'ouvre en entier : on vise l'unité englobante (@corresp) et la page en ancre. -->
       <xsl:when test="@corresp and not(starts-with(@corresp, '#lettre')) and matches($cible, '-page\d+$')">
-        <a class="dl-renvoi" href="?refId={$cible}"><xsl:apply-templates/></a>
+        <a class="dl-renvoi" href="?refId={$ressource}#{$cible}"><xsl:apply-templates/></a>
       </xsl:when>
       <xsl:when test="string($ressource) != ''">
         <a class="dl-renvoi" href="?refId={$ressource}#{$ancre}"><xsl:apply-templates/></a>
