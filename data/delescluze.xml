@@ -47,9 +47,16 @@
         <note type="citation">Christine Nougaret (dir.), Édition critique des carnets de prison et de la correspondance privée d’Henri Delescluze à Belle-Île (1851-1853), École nationale des chartes – PSL, 2015. [En ligne : http://elec.enc.sorbonne.fr/delescluze/]</note>
       </notesStmt>
       <sourceDesc>
-        <p>Documents originaux : Archives nationales, 494AP/1 (fonds Delescluze). Numérisation en mode image : Alain Berry et Jean-Yves Leridant (Archives nationales, direction de l’Appui scientifique, département de la Conservation, service Image).</p>
+        <msDesc source="https://delescluze-6e202b.gitpages.huma-num.fr/collection/collection_delescluze.json">
+          <msIdentifier>
+            <settlement>Paris</settlement>
+            <repository>Archives nationales</repository>
+            <idno>494AP/1 (fonds Delescluze)</idno>
+          </msIdentifier>
+        </msDesc>
+        <!--<p>Documents originaux : Archives nationales, 494AP/1 (fonds Delescluze). Numérisation en mode image : Alain Berry et Jean-Yves Leridant (Archives nationales, direction de l’Appui scientifique, département de la Conservation, service Image).</p>
         <p>Édition électronique originellement publiée par l’École nationale des chartes sous forme de site XHTML statique produit par transformation XSLT d’un document TEI :
-          <ref target="http://elec.enc.sorbonne.fr/delescluze/">http://elec.enc.sorbonne.fr/delescluze/</ref>. Édition liée à la thèse d’École des chartes de Benjamin d’Anfray (2012).</p>
+          <ref target="http://elec.enc.sorbonne.fr/delescluze/">http://elec.enc.sorbonne.fr/delescluze/</ref>. Édition liée à la thèse d’École des chartes de Benjamin d’Anfray (2012).</p>-->
       </sourceDesc>
     </fileDesc>
     <encodingDesc>

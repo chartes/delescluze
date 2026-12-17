@@ -539,6 +539,11 @@
     <xsl:choose>
       <!-- 03/12 (Maxime) : chaque page de carnet et de passage est une page de dots-vue (sommaire : Carnet 1 > mois > pages ;
            Passages rédigés > La mort d'Imbert > pages) ; la lettre reste entière, ses pages = ancres (?refId=lettre05#lettre05-page02). -->
+      <xsl:when test="@corresp and starts-with(@target, '#carnet')">
+        <xsl:value-of select="substring-after(@corresp, '#')"/>
+        <xsl:text>#</xsl:text>
+        <xsl:value-of select="substring-after(@target, '#')"/>
+      </xsl:when>
       <xsl:when test="@corresp and not(starts-with(@corresp, '#lettre')) and matches(@target, '-page\d+$')">
         <xsl:value-of select="substring-after(@target, '#')"/>
       </xsl:when>
