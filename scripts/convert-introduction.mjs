@@ -1,6 +1,5 @@
-// Rétro-conversion de la rubrique "introduction" (introduction/partie-N-M.html).
-// Un seul état du texte (prose éditoriale), pas de facsimilé : conversion
-// directe, sans alignement.
+/* Rétro-conversion de la rubrique « introduction » (introduction/partie-N-M.html) : un seul état du texte,
+   conversion directe, sans alignement. */
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseHtml, convertStraight, escapeXml, escapeAttr } from './lib/core.mjs';

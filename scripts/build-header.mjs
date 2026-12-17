@@ -1,7 +1,5 @@
-// Reconstruction du teiHeader depuis credits.html / mentions-legales.html /
-// le-projet/choix-editoriaux.html. Ce header N'EST PAS le header d'origine
-// (il n'existe pas de source TEI publiée) : la reconstruction est signalée
-// explicitement dans revisionDesc, comme l'exige le brief.
+/* Reconstruction du teiHeader depuis credits.html, mentions-legales.html et le-projet/choix-editoriaux.html ;
+   la reconstruction est signalée dans revisionDesc (pas de source TEI publiée). */
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parseHtml, escapeXml } from './lib/core.mjs';
